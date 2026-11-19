@@ -27,6 +27,10 @@ spring:
   profiles:
     active: lanka-dev
 
+logging:
+  level:
+    org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
+
 elife:
   api:
     baseurl:
@@ -73,12 +77,12 @@ elife:
 
     loan:
       enquiry:
-        url: /online/loan/enquiry
+        url: /api/v1/loan/enquiry
       repayment:
         letter:
           url: /api/v1/loan/repayment/letter
         online:
-          url: /online/loan/repayment
+          url: /api/v1/loan/repayment
       quotation:
         url: /api/v1/loan/quotation
 
@@ -117,6 +121,9 @@ elife:
       summary:
         url: /api/v1/premium/summary
 
+      calculation:
+        url: /calcPremium
+
     policy:
       details:
         url: /api/v1/policy/details
@@ -148,7 +155,3 @@ elife:
         position:
           single:
             url: /online/fundstat
-
-            logging:
-              level:
-                org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE

@@ -210,7 +210,7 @@ public final class ApiShortNames {
     public static final String AGENT_LAPSE_LIST = "AGLAPLST";
 
     /**
-     * Loan Enquiry 
+     * Loan Enquiry
      *
      */
     public static final String LOAN_ENQUIRY = "LNENQ";
@@ -218,4 +218,11 @@ public final class ApiShortNames {
      * Loan Repayment
      */
     public static final String LOAN_REPAYMENT = "LNRPY";
+
+    // ─── mauritius
+    // ────────────────────────────────────────────────────────────────
+    /**
+     * Premium Calculation
+     */
+    public static final String PREMIUM_CALCULATION = "PREMCALC";
 }

@@ -35,7 +35,7 @@ public class LoanServiceImpl implements LoanService {
     @Value("${elife.api.loan.enquiry.url}")
     private String eLifeApiLoanEnquiryUrl;
 
-    @Value("${elife.api.loan.repayment.online.url}")
+    @Value("${elife.api.loan.repayment.online.url:/api/v1/loan/repayment}")
     private String eLifeApiLoanRepaymentUrl;
 
     public LoanServiceImpl(WebClientUtil client) {

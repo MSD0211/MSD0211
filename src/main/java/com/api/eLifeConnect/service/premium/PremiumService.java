@@ -1,5 +1,7 @@
 package com.api.elifeconnect.service.premium;
 
+import com.api.elifeconnect.dto.premium.PremiumCalculationRequest;
+import com.api.elifeconnect.dto.premium.PremiumCalculationResponse;
 import com.api.elifeconnect.dto.premium.RenewalPremiumAdjustmentRequest;
 import com.api.elifeconnect.dto.premium.RenewalPremiumAdjustmentResponse;
 import com.api.elifeconnect.dto.premium.RenewalPremiumEnquiryRequest;
@@ -18,5 +20,7 @@ public interface PremiumService {
     PremiumStatementFullResponse premiumStatementFull(PremiumStatementFullRequest req);
 
     PremiumSummaryResponse premiumStatementFull(PremiumSummaryRequest req);
+
+    PremiumCalculationResponse premiumCalculation(PremiumCalculationRequest req);
 
 }

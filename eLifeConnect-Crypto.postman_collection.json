@@ -1,0 +1,282 @@
+{
+  "info": {
+    "_postman_id": "c71e21b0-932f-48d5-9ea2-2cb5b85a3a41",
+    "name": "eLife Connect - Payload Encryption",
+    "description": "Collection for testing End-to-End Application-Layer Request/Response Encryption in eLife Connect (Spring Boot 3.3.4, Java 21).\n\nFeatures:\n- Automatic RSA-OAEP-256 session key exchange\n- Transparent AES-256-GCM request encryption via Pre-request script\n- Transparent AES-256-GCM response decryption & Postman Visualizer rendering via Tests script",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8082",
+      "type": "string"
+    },
+    {
+      "key": "server_public_key_pem",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get Server Public Key",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/public/crypto/public-key",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "crypto",
+            "public-key"
+          ]
+        },
+        "description": "Fetches the server's RSA-OAEP public key. The Tests script automatically caches it into the collection variable `server_public_key_pem`."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "var jsonData = pm.response.json();",
+              "pm.test(\"Encryption is enabled and public key returned\", function () {",
+              "    pm.expect(jsonData.enabled).to.be.true;",
+              "    pm.expect(jsonData.publicKeyPem).to.be.a('string');",
+              "});",
+              "",
+              "if (jsonData.publicKeyPem) {",
+              "    pm.collectionVariables.set(\"server_public_key_pem\", jsonData.publicKeyPem);",
+              "    console.log(\"Saved server_public_key_pem to Collection Variables.\");",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Encrypted Echo Test (Hybrid RSA-OAEP + AES-GCM)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"Hello from Postman E2E Encryption!\",\n  \"code\": 200\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/public/crypto/echo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "public",
+            "crypto",
+            "echo"
+          ]
+        },
+        "description": "Sends an encrypted request to `/api/public/crypto/echo`.\n\n- The **Pre-request Script** encrypts the plaintext body into an `EncryptedRequest` envelope.\n- The **Tests Script** decrypts the `EncryptedResponse` and renders it cleanly in the **Visualize** tab."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Step A: Load Forge library dynamically if not already cached in Postman",
+              "function ensureForge(onReady) {",
+              "    if (pm.globals.has(\"forgeJS\")) {",
+              "        eval(pm.globals.get(\"forgeJS\"));",
+              "        onReady();",
+              "    } else {",
+              "        console.log(\"Downloading forge.min.js for RSA-OAEP & AES-GCM support...\");",
+              "        pm.sendRequest(\"https://cdnjs.cloudflare.com/ajax/libs/forge/1.3.1/forge.min.js\", function (err, res) {",
+              "            if (err || res.code !== 200) {",
+              "                console.error(\"Could not load Forge library:\", err);",
+              "                return;",
+              "            }",
+              "            pm.globals.set(\"forgeJS\", res.text());",
+              "            eval(res.text());",
+              "            onReady();",
+              "        });",
+              "    }",
+              "}",
+              "",
+              "// Step B: Ensure Server Public Key is available",
+              "function ensurePublicKey(onReady) {",
+              "    var pem = pm.collectionVariables.get(\"server_public_key_pem\");",
+              "    if (pem && pem.indexOf(\"PUBLIC KEY\") !== -1) {",
+              "        onReady(pem);",
+              "    } else {",
+              "        var baseUrl = pm.collectionVariables.get(\"baseUrl\") || \"http://localhost:8082\";",
+              "        console.log(\"Auto-fetching server public key from \" + baseUrl + \"/api/public/crypto/public-key...\");",
+              "        pm.sendRequest({",
+              "            url: baseUrl + \"/api/public/crypto/public-key\",",
+              "            method: \"GET\"",
+              "        }, function (err, res) {",
+              "            if (err || res.code !== 200) {",
+              "                console.error(\"Failed to retrieve public key:\", err);",
+              "                return;",
+              "            }",
+              "            var serverPem = res.json().publicKeyPem;",
+              "            pm.collectionVariables.set(\"server_public_key_pem\", serverPem);",
+              "            onReady(serverPem);",
+              "        });",
+              "    }",
+              "}",
+              "",
+              "// Step C: Encrypt the body",
+              "ensureForge(function () {",
+              "    ensurePublicKey(function (publicKeyPem) {",
+              "        var rawBody = pm.request.body.raw;",
+              "        if (!rawBody || rawBody.trim() === \"\") {",
+              "            rawBody = \"{}\";",
+              "        }",
+              "",
+              "        // Check if already an encrypted envelope",
+              "        try {",
+              "            var existing = JSON.parse(rawBody);",
+              "            if (existing.ciphertext && existing.iv) {",
+              "                console.log(\"Payload already appears encrypted. Skipping.\");",
+              "                return;",
+              "            }",
+              "        } catch (e) {}",
+              "",
+              "        // 1. Generate 32-byte AES key and 12-byte IV",
+              "        var aesKey = forge.random.getBytesSync(32);",
+              "        var iv = forge.random.getBytesSync(12);",
+              "",
+              "        // 2. Encrypt AES key using RSA-OAEP with SHA-256",
+              "        var publicKey = forge.pki.publicKeyFromPem(publicKeyPem);",
+              "        var encryptedKeyBytes = publicKey.encrypt(aesKey, 'RSA-OAEP', {",
+              "            md: forge.md.sha256.create(),",
+              "            mgf1: {",
+              "                md: forge.md.sha256.create()",
+              "            }",
+              "        });",
+              "",
+              "        // 3. Encrypt JSON payload using AES-256-GCM",
+              "        var cipher = forge.cipher.createCipher('AES-GCM', aesKey);",
+              "        cipher.start({",
+              "            iv: iv,",
+              "            tagLength: 128",
+              "        });",
+              "        cipher.update(forge.util.createBuffer(rawBody, 'utf8'));",
+              "        cipher.finish();",
+              "",
+              "        // Ciphertext with 16-byte tag appended",
+              "        var ciphertextWithTag = cipher.output.getBytes() + cipher.mode.tag.getBytes();",
+              "",
+              "        // 4. Construct wire envelope",
+              "        var envelope = {",
+              "            keyId: \"elife-server-v1\",",
+              "            encryptedKey: forge.util.encode64(encryptedKeyBytes),",
+              "            iv: forge.util.encode64(iv),",
+              "            ciphertext: forge.util.encode64(ciphertextWithTag),",
+              "            timestamp: Date.now()",
+              "        };",
+              "",
+              "        // 5. Save session key for response decryption",
+              "        pm.variables.set(\"current_aes_key\", forge.util.encode64(aesKey));",
+              "",
+              "        // 6. Replace outgoing request body with envelope",
+              "        pm.request.body.raw = JSON.stringify(envelope, null, 2);",
+              "        console.log(\"Payload encrypted successfully.\");",
+              "    });",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.globals.has(\"forgeJS\")) {",
+              "    eval(pm.globals.get(\"forgeJS\"));",
+              "}",
+              "",
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "try {",
+              "    var resp = pm.response.json();",
+              "    var aesKeyB64 = pm.variables.get(\"current_aes_key\");",
+              "",
+              "    if (resp && resp.ciphertext && resp.iv && aesKeyB64) {",
+              "        var aesKey = forge.util.decode64(aesKeyB64);",
+              "        var iv = forge.util.decode64(resp.iv);",
+              "        var fullCipher = forge.util.decode64(resp.ciphertext);",
+              "",
+              "        var tagLen = 16;",
+              "        var cipherOnly = fullCipher.slice(0, fullCipher.length - tagLen);",
+              "        var tag = fullCipher.slice(fullCipher.length - tagLen);",
+              "",
+              "        var decipher = forge.cipher.createDecipher('AES-GCM', aesKey);",
+              "        decipher.start({",
+              "            iv: iv,",
+              "            tagLength: 128,",
+              "            tag: forge.util.createBuffer(tag)",
+              "        });",
+              "        decipher.update(forge.util.createBuffer(cipherOnly));",
+              "        var success = decipher.finish();",
+              "",
+              "        if (success) {",
+              "            var plaintextStr = decipher.output.toString('utf8');",
+              "            var plaintextJson = JSON.parse(plaintextStr);",
+              "            console.log(\"=== DECRYPTED RESPONSE ===\", plaintextJson);",
+              "",
+              "            pm.test(\"Payload decrypted and verified\", function () {",
+              "                pm.expect(success).to.be.true;",
+              "                pm.expect(plaintextJson.status).to.eql(\"SUCCESS\");",
+              "            });",
+              "",
+              "            // Render in Postman Visualizer tab",
+              "            var template = `",
+              "                <div style=\"font-family: monospace; padding: 15px; background: #1e1e1e; color: #4EC9B0; border-radius: 8px;\">",
+              "                    <h3 style=\"margin-top:0; color: #4EC9B0;\">🔓 Decrypted Response Payload</h3>",
+              "                    <pre style=\"background: #252526; padding: 10px; border-radius: 4px; color: #CE9178; font-size: 13px;\">{{data}}</pre>",
+              "                </div>",
+              "            `;",
+              "            pm.visualizer.set(template, {",
+              "                data: JSON.stringify(plaintextJson, null, 2)",
+              "            });",
+              "        } else {",
+              "            pm.test(\"Decryption authentication tag verified\", function () {",
+              "                pm.expect.fail(\"GCM authentication tag mismatch!\");",
+              "            });",
+              "        }",
+              "    } else {",
+              "        console.log(\"Response is plaintext or missing session key:\", resp);",
+              "    }",
+              "} catch (e) {",
+              "    console.error(\"Error during response decryption:\", e);",
+              "}"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

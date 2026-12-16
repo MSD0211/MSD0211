@@ -6,7 +6,7 @@ import java.util.List;
 
 public record MemberDetailsResponse(
         String name,
-        String dateOfBirth,
+        Date dateOfBirth,
         Date dateJoined,
         BigDecimal fundValue,
         String memberStatus,

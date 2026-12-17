@@ -32,6 +32,11 @@ logging:
     org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping: TRACE
 
 elife:
+  crypto:
+    enabled: true
+    all-endpoints-enabled: false
+    mode: HYBRID
+
   api:
     baseurl:
     key: 1d29e6b3-1b74-467d-b2a6-cd3107e674d2

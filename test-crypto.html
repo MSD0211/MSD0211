@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>eLife Connect - Payload Encryption Tester</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+    .container { max-width: 900px; margin: 0 auto; background: #1e293b; padding: 24px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    h1 { color: #38bdf8; margin-top: 0; display: flex; align-items: center; gap: 10px; }
+    h2 { color: #94a3b8; font-size: 16px; margin-top: 24px; border-bottom: 1px solid #334155; padding-bottom: 6px; }
+    label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 13px; color: #cbd5e1; }
+    input, textarea, select { width: 100%; box-sizing: border-box; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 10px; color: #f8fafc; font-family: monospace; font-size: 13px; margin-bottom: 12px; }
+    button { background: #0284c7; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #0369a1; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #0369a1; color: white; margin-left: 8px; }
+    pre { background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 12px; overflow-x: auto; font-size: 12px; color: #a5f3fc; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>🔒 eLife Connect E2E Payload Encryption Tester <span class="badge">Hybrid RSA-OAEP + AES-GCM</span></h1>
+  
+  <div class="grid">
+    <div>
+      <label>Server Base URL:</label>
+      <input type="text" id="baseUrl" value="http://localhost:8082">
+    </div>
+    <div>
+      <label>Target Endpoint:</label>
+      <input type="text" id="endpoint" value="/api/public/crypto/echo">
+    </div>
+  </div>
+
+  <button onclick="fetchPublicKey()">1. Fetch Server Public Key</button>
+  <span id="keyStatus" style="margin-left: 10px; font-size: 13px; color: #4ade80;"></span>
+
+  <h2>Plaintext Request Body (JSON)</h2>
+  <textarea id="requestJson" rows="5">{
+  "message": "Hello from Browser WebCrypto Client!",
+  "code": 200
+}</textarea>
+
+  <button onclick="encryptAndSend()" style="background: #10b981;">2. Encrypt, Send & Decrypt Response</button>
+
+  <div class="grid" style="margin-top: 20px;">
+    <div>
+      <label>Outgoing Encrypted Request Envelope (Wire):</label>
+      <pre id="wireRequest">Waiting to send...</pre>
+    </div>
+    <div>
+      <label>Incoming Encrypted Response Envelope (Wire):</label>
+      <pre id="wireResponse">Waiting for response...</pre>
+    </div>
+  </div>
+
+  <h2>Decrypted Server Response (Plaintext JSON)</h2>
+  <pre id="decryptedResponse" style="color: #4ade80; font-size: 14px;">Waiting...</pre>
+</div>
+
+<script>
+  let serverPublicKey = null;
+  let serverPem = "";
+
+  async function fetchPublicKey() {
+    const baseUrl = document.getElementById("baseUrl").value;
+    const res = await fetch(baseUrl + "/api/public/crypto/public-key");
+    const data = await res.json();
+    serverPem = data.publicKeyPem;
+    
+    // Import SPKI PEM to CryptoKey
+    const pemContents = serverPem.replace("-----BEGIN PUBLIC KEY-----", "").replace("-----END PUBLIC KEY-----", "").replace(/\s+/g, "");
+    const binaryDer = Uint8Array.from(atob(pemContents), c => c.charCodeAt(0));
+    serverPublicKey = await window.crypto.subtle.importKey(
+      "spki",
+      binaryDer.buffer,
+      { name: "RSA-OAEP", hash: "SHA-256" },
+      true,
+      ["encrypt"]
+    );
+    document.getElementById("keyStatus").innerText = "✔ Public Key Loaded (" + data.algorithm + ")";
+  }
+
+  async function encryptAndSend() {
+    if (!serverPublicKey) {
+      await fetchPublicKey();
+    }
+    const baseUrl = document.getElementById("baseUrl").value;
+    const endpoint = document.getElementById("endpoint").value;
+    const plaintext = document.getElementById("requestJson").value;
+
+    // 1. Generate 256-bit AES-GCM session key
+    const aesKey = await window.crypto.subtle.generateKey(
+      { name: "AES-GCM", length: 256 },
+      true,
+      ["encrypt", "decrypt"]
+    );
+
+    // 2. Encrypt AES key using RSA-OAEP-256
+    const rawAesKey = await window.crypto.subtle.exportKey("raw", aesKey);
+    const encryptedKeyBuf = await window.crypto.subtle.encrypt(
+      { name: "RSA-OAEP" },
+      serverPublicKey,
+      rawAesKey
+    );
+    const encryptedKeyB64 = btoa(String.fromCharCode(...new Uint8Array(encryptedKeyBuf)));
+
+    // 3. Encrypt JSON using AES-256-GCM
+    const iv = window.crypto.getRandomValues(new Uint8Array(12));
+    const ivB64 = btoa(String.fromCharCode(...iv));
+    const encodedPayload = new TextEncoder().encode(plaintext);
+    const cipherBuf = await window.crypto.subtle.encrypt(
+      { name: "AES-GCM", iv: iv, tagLength: 128 },
+      aesKey,
+      encodedPayload
+    );
+    const cipherB64 = btoa(String.fromCharCode(...new Uint8Array(cipherBuf)));
+
+    // 4. Construct Request Envelope
+    const envelope = {
+      keyId: "elife-server-v1",
+      encryptedKey: encryptedKeyB64,
+      iv: ivB64,
+      ciphertext: cipherB64,
+      timestamp: Date.now()
+    };
+    document.getElementById("wireRequest").innerText = JSON.stringify(envelope, null, 2);
+
+    // 5. Send POST
+    const resp = await fetch(baseUrl + endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(envelope)
+    });
+    const respEnvelope = await resp.json();
+    document.getElementById("wireResponse").innerText = JSON.stringify(respEnvelope, null, 2);
+
+    // 6. Decrypt Server Response using same AES key
+    const respIv = Uint8Array.from(atob(respEnvelope.iv), c => c.charCodeAt(0));
+    const respCipherBytes = Uint8Array.from(atob(respEnvelope.ciphertext), c => c.charCodeAt(0));
+    const decryptedBuf = await window.crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: respIv, tagLength: 128 },
+      aesKey,
+      respCipherBytes
+    );
+    const decryptedText = new TextDecoder().decode(decryptedBuf);
+    document.getElementById("decryptedResponse").innerText = JSON.stringify(JSON.parse(decryptedText), null, 2);
+  }
+</script>
+</body>
+</html>

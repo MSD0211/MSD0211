@@ -225,4 +225,10 @@ public final class ApiShortNames {
      * Premium Calculation
      */
     public static final String PREMIUM_CALCULATION = "PREMCALC";
+
+    public static final String CUSTOMER_LOOKUP = "CUSTLOOKUP";
+
+    public static final String CUSTOMER_DETAILS = "CUSTDTLS";
+
+    public static final String CUSTOMER_POLICIES = "CUSTPOLS";
 }

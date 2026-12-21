@@ -15,23 +15,23 @@ import com.api.elifeconnect.common.response.ApiResponse;
 import com.api.elifeconnect.common.response.ApiResponseBuilder;
 import com.api.elifeconnect.dto.customer.CustomerAuthenticationRequest;
 import com.api.elifeconnect.dto.customer.CustomerAuthenticationResponse;
-import com.api.elifeconnect.service.customer.CustomerAuthenticationService;
+import com.api.elifeconnect.service.customer.CustomerService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@RestController
+@RestController("kenyaCustomerController")
 @RequestMapping("/api/v1/kenya/customer")
 @Tag(name = "Customer Services", description = "Endpoints for Kenya customer authentication and details")
 public class CustomerController {
 
-    private final CustomerAuthenticationService custAuthService;
+    private final CustomerService custAuthService;
     private final ApiResponseBuilder responseBuilder;
 
     @Autowired
-    public CustomerController(CustomerAuthenticationService custAuthService) {
+    public CustomerController(CustomerService custAuthService) {
         this.custAuthService = custAuthService;
         this.responseBuilder = new ApiResponseBuilder();
     }

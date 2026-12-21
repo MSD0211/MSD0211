@@ -91,9 +91,23 @@ elife:
       quotation:
         url: /api/v1/loan/quotation
 
+      eligibility:
+        url: /api/v1/loan/eligibility
+
+      balance:
+        url: /api/v1/loan/balance
+
     customer:
       authentication:
         url: /api/Authentication/v1/client
+      lookup:
+        url: /api/v1/customer/lookup
+      details:
+        url: /api/v1/customer/details
+      policies:
+        url: /api/v1/customer/policies
+      claims:
+        url: /api/v1/customer/claims
 
     agent:
       authentication:
@@ -101,10 +115,24 @@ elife:
       commission:
         statement:
           url: /api/v1/commission/statement
+        transactions:
+          url: /api/v1/agent/commission/transactions
+        unbilled:
+          url: /api/v1/agent/commission/unbilled
       duelist:
         url: /api/v1/agent/duelist
       lapselist:
         url: /api/v1/agent/lapselist
+      profile:
+        url: /api/v1/agent/profile
+      customers:
+        policy:
+          list:
+            url: /api/v1/agent/customers/policy/list
+
+      claim:
+        dues:
+          url: /api/v1/agent/claim/dues
 
     employee:
       authentication:

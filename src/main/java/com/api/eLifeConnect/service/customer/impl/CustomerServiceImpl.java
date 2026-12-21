@@ -14,6 +14,8 @@ import com.api.elifeconnect.dto.customer.CustomerDetailsRequest;
 import com.api.elifeconnect.dto.customer.CustomerDetailsResponse;
 import com.api.elifeconnect.dto.customer.CustomerLookupRequest;
 import com.api.elifeconnect.dto.customer.CustomerLookupResponse;
+import com.api.elifeconnect.dto.customer.CustomerNationalIdAuthenticationRequest;
+import com.api.elifeconnect.dto.customer.CustomerNationalIdAuthenticationResponse;
 import com.api.elifeconnect.dto.customer.CustomerPoliciesRequest;
 import com.api.elifeconnect.dto.customer.CustomerPoliciesResponse;
 import com.api.elifeconnect.service.customer.CustomerService;
@@ -28,6 +30,9 @@ public class CustomerServiceImpl implements CustomerService {
 
     @Value("${elife.api.customer.authentication.url}")
     private String eLifeApiCustomerAuthenticationUrl;
+
+    @Value("${elife.api.customer.authentication.nationalid.url}")
+    private String eLifeApiCustomerNationalIdAuthenticationUrl;
 
     @Value("${elife.api.customer.lookup.url}")
     private String eLifeApiCustomerLookUpUrl;
@@ -53,6 +58,16 @@ public class CustomerServiceImpl implements CustomerService {
         // Call WebClientUtil (reactive) and block for MVC
         return client.post(url, req, Map.of(), CustomerAuthenticationResponse.class)
                 .block(); // convert Mono → object
+    }
+
+    @Override
+    public CustomerNationalIdAuthenticationResponse customerNationalIdAuthentication(
+            CustomerNationalIdAuthenticationRequest req) {
+        String url = eLifeApiBaseUrl + eLifeApiCustomerNationalIdAuthenticationUrl;
+        System.out.println("URL::" + url);
+
+        return client.post(url, req, Map.of(), CustomerNationalIdAuthenticationResponse.class)
+                .block();
     }
 
     @Override

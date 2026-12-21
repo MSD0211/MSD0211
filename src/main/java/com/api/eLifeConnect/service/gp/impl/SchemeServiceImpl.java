@@ -22,6 +22,8 @@ import com.api.elifeconnect.service.gp.SchemeService;
 import com.api.elifeconnect.Utility.WebClientUtil;
 import com.api.elifeconnect.dto.gp.scheme.NationalIdSchemesRequest;
 import com.api.elifeconnect.dto.gp.scheme.NationalIdSchemesResponse;
+import com.api.elifeconnect.dto.gp.scheme.PensionerPaymentRequest;
+import com.api.elifeconnect.dto.gp.scheme.PensionerPaymentResponse;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -57,6 +59,9 @@ public class SchemeServiceImpl implements SchemeService {
 
     @Value("${elife.api.gp.scheme.pensioner.nationalid.url}")
     private String eLifeApiSchemePensionerNationalIdUrl;
+
+    @Value("${elife.api.gp.scheme.pensioner.payment.url}")
+    private String eLifeApiSchemePensionerPaymentUrl;
 
     public SchemeServiceImpl(WebClientUtil client) {
         this.client = client;
@@ -112,13 +117,21 @@ public class SchemeServiceImpl implements SchemeService {
     }
 
     @Override
-public NationalIdSchemesResponse getPensionerSchemesByNationalId(NationalIdSchemesRequest request) {
+    public NationalIdSchemesResponse getPensionerSchemesByNationalId(NationalIdSchemesRequest request) {
 
-    String url =
-            eLifeApiBaseUrl + eLifeApiSchemePensionerNationalIdUrl;
+        String url
+                = eLifeApiBaseUrl + eLifeApiSchemePensionerNationalIdUrl;
 
-    log.info("URL::" + url);
+        log.info("URL::" + url);
 
-    return client.post(url,request,Map.of(),NationalIdSchemesResponse.class).block();
-}
+        return client.post(url, request, Map.of(), NationalIdSchemesResponse.class).block();
+    }
+
+    @Override
+    public PensionerPaymentResponse processPensionerPayment(PensionerPaymentRequest request) {
+        String url = eLifeApiBaseUrl + eLifeApiSchemePensionerPaymentUrl;
+        log.info("URL::" + url);
+        return client.post(url, request, Map.of(), PensionerPaymentResponse.class).block();
+    }
+
 }

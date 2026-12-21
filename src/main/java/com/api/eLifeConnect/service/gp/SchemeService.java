@@ -15,8 +15,11 @@ import com.api.elifeconnect.dto.gp.scheme.SchemeMemberDetailsRequest;
 import com.api.elifeconnect.dto.gp.scheme.SchemeMemberDetailsResponse;
 import com.api.elifeconnect.dto.gp.scheme.NationalIdSchemesRequest;
 import com.api.elifeconnect.dto.gp.scheme.NationalIdSchemesResponse;
+import com.api.elifeconnect.dto.gp.scheme.PensionerPaymentRequest;
+import com.api.elifeconnect.dto.gp.scheme.PensionerPaymentResponse;
 
 public interface SchemeService {
+
     byte[] generateSchemeFundBalance(SchemeFundBalanceRequest request);
 
     SchemeProfileInformationResponse getSchemeProfileInformation(SchemeProfileInformationRequest request);
@@ -32,4 +35,6 @@ public interface SchemeService {
     AdminSchemesResponse getAdminSchemes(AdminSchemesRequest request);
 
     NationalIdSchemesResponse getPensionerSchemesByNationalId(NationalIdSchemesRequest request);
+
+    PensionerPaymentResponse processPensionerPayment(PensionerPaymentRequest request);
 }

@@ -1,4 +1,4 @@
-package com.api.elifeconnect.crypto;
+package com.api.eLifeConnect.crypto;
 
 import com.api.elifeconnect.crypto.config.CryptoProperties;
 import com.api.elifeconnect.crypto.dto.EncryptedRequest;
@@ -67,7 +67,8 @@ class CryptoEngineTest {
         SecretKey secretKey = aesGcmCryptoService.generateKey();
         byte[] keyBytes = secretKey.getEncoded();
 
-        AesGcmCryptoService.GcmResult result = aesGcmCryptoService.encrypt(originalText.getBytes(StandardCharsets.UTF_8), keyBytes);
+        AesGcmCryptoService.GcmResult result = aesGcmCryptoService
+                .encrypt(originalText.getBytes(StandardCharsets.UTF_8), keyBytes);
 
         // Tamper with one byte of the ciphertext
         byte[] tamperedCiphertext = result.ciphertext().clone();
@@ -98,21 +99,20 @@ class CryptoEngineTest {
         SecretKey clientEphemeralKey = aesGcmCryptoService.generateKey();
 
         // Encrypt AES key with server public key
-        byte[] encryptedKeyBytes = rsaCryptoService.wrapAesKey(clientEphemeralKey.getEncoded(), rsaCryptoService.getServerPublicKey());
+        byte[] encryptedKeyBytes = rsaCryptoService.wrapAesKey(clientEphemeralKey.getEncoded(),
+                rsaCryptoService.getServerPublicKey());
 
         // Encrypt payload with AES key
         AesGcmCryptoService.GcmResult encryptedPayload = aesGcmCryptoService.encrypt(
                 clientRequestJson.getBytes(StandardCharsets.UTF_8),
-                clientEphemeralKey.getEncoded()
-        );
+                clientEphemeralKey.getEncoded());
 
         EncryptedRequest requestEnvelope = new EncryptedRequest(
                 "client-test-id",
                 Base64.getEncoder().encodeToString(encryptedKeyBytes),
                 encryptedPayload.ivBase64(),
                 encryptedPayload.ciphertextBase64(),
-                Instant.now().toEpochMilli()
-        );
+                Instant.now().toEpochMilli());
 
         // --- 2. Server decrypts request ---
         byte[] decryptedRequestBytes = payloadCryptoManager.decryptRequest(requestEnvelope);
@@ -122,8 +122,7 @@ class CryptoEngineTest {
         // --- 3. Server encrypts response ---
         String serverResponseJson = "{\"status\":\"SUCCESS\",\"balance\":450000.00}";
         EncryptedResponse responseEnvelope = payloadCryptoManager.encryptResponse(
-                serverResponseJson.getBytes(StandardCharsets.UTF_8)
-        );
+                serverResponseJson.getBytes(StandardCharsets.UTF_8));
 
         assertThat(responseEnvelope.ciphertext()).isNotBlank();
         assertThat(responseEnvelope.iv()).isNotBlank();
@@ -132,8 +131,7 @@ class CryptoEngineTest {
         byte[] clientDecryptedResponseBytes = aesGcmCryptoService.decrypt(
                 Base64.getDecoder().decode(responseEnvelope.ciphertext()),
                 clientEphemeralKey.getEncoded(),
-                Base64.getDecoder().decode(responseEnvelope.iv())
-        );
+                Base64.getDecoder().decode(responseEnvelope.iv()));
 
         String clientReceivedResponseJson = new String(clientDecryptedResponseBytes, StandardCharsets.UTF_8);
         assertThat(clientReceivedResponseJson).isEqualTo(serverResponseJson);

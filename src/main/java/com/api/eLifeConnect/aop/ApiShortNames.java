@@ -63,6 +63,7 @@ public final class ApiShortNames {
      * Customer Authentication
      */
     public static final String CUSTOMER_AUTH = "CUSTAUTH";
+    public static final String CUSTOMER_NATIONALID_AUTH = "CUSTNIDA";
 
     /**
      * Employee Authentication
@@ -173,6 +174,8 @@ public final class ApiShortNames {
      * GP Admin Schemes
      */
     public static final String SCHEME_ADMIN = "SCHADM";
+
+    public static final String SCHEME_PENSIONER_PAYMENT = "SCHPAY";
 
     // ─── Lanka ────────────────────────────────────────────────────────────────
     /**

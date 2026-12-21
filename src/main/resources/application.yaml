@@ -74,6 +74,8 @@ elife:
           url: /api/v1/gp/scheme/pensioner/email
           nationalid:
             url: /api/v1/gp/scheme/pensioner/nationalid
+          payment:
+            url: /api/v1/gp/scheme/pensioner/payment
         details:
           url: /api/v1/gp/scheme/details
         member:
@@ -100,6 +102,8 @@ elife:
     customer:
       authentication:
         url: /api/Authentication/v1/client
+        nationalid:
+          url: /api/Authentication/v1/client/nationalid
       lookup:
         url: /api/v1/customer/lookup
       details:
@@ -134,6 +138,9 @@ elife:
         dues:
           url: /api/v1/agent/claim/dues
 
+    revival:
+      quotation:
+        url: /api/v1/agent/revivalquotation
     employee:
       authentication:
         url: /api/Authentication/v1/employee

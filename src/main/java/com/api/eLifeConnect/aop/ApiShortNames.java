@@ -235,7 +235,17 @@ public final class ApiShortNames {
 
     public static final String CUSTOMER_POLICIES = "CUSTPOLS";
 
+    public static final String CUSTOMER_CLAIM_DUES = "CUSTCLMDUES";
+
+    public static final String CUSTOMER_LOAN_ELIGIBILITY = "LOANELIG";
+
+    public static final String CUSTOMER_LOAN_BALANCE = "LOANBAL";
+
     public static final String AGENT_PROFILE = "AGNTPROF";
 
     public static final String AGENT_UNBILLED = "AGUNBILL";
+
+    public static final String AGENT_COMMISSION_TRANSACTIONS = "AGCOMMTRNS";
+
+    public static final String AGENT_CUSTOMERS = "AGNTCUSTS";
 }

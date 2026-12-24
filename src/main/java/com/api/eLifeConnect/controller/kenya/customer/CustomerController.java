@@ -44,11 +44,11 @@ public class CustomerController {
     @LogApiCall(value = "Customer Authentication API", shortName = ApiShortNames.CUSTOMER_AUTH)
     @Operation(summary = "Customer Authentication", description = "Authenticates a customer and returns profile and contact details.")
     @io.swagger.v3.oas.annotations.responses.ApiResponses(value = {
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Customer authentication successful"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid request payload"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized request"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Forbidden - insufficient permissions"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Customer authentication successful"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid request payload"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized request"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Forbidden - insufficient permissions"),
+            @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
     })
     public ResponseEntity<ApiResponse<CustomerAuthenticationResponse>> customerAuthentication(
             @Valid @RequestBody CustomerAuthenticationRequest custAuthenticationRequest,
@@ -72,7 +72,8 @@ public class CustomerController {
             HttpServletRequest request) {
 
         MDC.put("apiName", "Customer National ID Authentication API");
-        CustomerNationalIdAuthenticationResponse response = custAuthService.customerNationalIdAuthentication(custNidAuthenticationRequest);
+        CustomerNationalIdAuthenticationResponse response = custAuthService
+                .customerNationalIdAuthentication(custNidAuthenticationRequest);
         ApiResponse<CustomerNationalIdAuthenticationResponse> body = responseBuilder.success(request,
                 "Customer National ID Authentication done", response);
 

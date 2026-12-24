@@ -1,4 +1,11 @@
 package com.api.elifeconnect.dto.agent;
 
-public record AgentCustomersRequest(String referenceNo, String agencyCode) {
+import io.swagger.v3.oas.annotations.media.Schema;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record AgentCustomersRequest(
+
+        @NotBlank(message = "referenceId is required") @Size(max = 30, message = "referenceId should be less than 30 characters") @Schema(description = "Unique reference ID for tracing the request", example = "REF123456789") String referenceNo,
+        @NotBlank(message = "agencyCode is required") @Size(max = 12, message = "agencyCode should be less than 12 characters") @Schema(description = "Agency Code of the Agent", example = "04500137") String agencyCode) {
 }

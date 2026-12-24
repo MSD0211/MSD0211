@@ -10,8 +10,12 @@ import com.api.elifeconnect.aop.ApiShortNames;
 import com.api.elifeconnect.aop.LogApiCall;
 import com.api.elifeconnect.common.response.ApiResponse;
 import com.api.elifeconnect.common.response.ApiResponseBuilder;
+import com.api.elifeconnect.dto.agent.AgentClaimDuesRequest;
+import com.api.elifeconnect.dto.agent.AgentClaimDuesResponse;
 import com.api.elifeconnect.dto.agent.AgentCommissionTransactionsRequest;
 import com.api.elifeconnect.dto.agent.AgentCommissionTransactionsResponse;
+import com.api.elifeconnect.dto.agent.AgentCustomersRequest;
+import com.api.elifeconnect.dto.agent.AgentCustomersResponse;
 import com.api.elifeconnect.dto.agent.AgentProfileRequest;
 import com.api.elifeconnect.dto.agent.AgentProfileResponse;
 import com.api.elifeconnect.service.agent.AgentService;
@@ -53,7 +57,7 @@ public class AgentController {
 
     @PostMapping("/commission/transactions")
     @PreAuthorize("hasAuthority('mauritius.api.read')")
-    @LogApiCall(value = "Agent Commission Transactions API", shortName = ApiShortNames.AGENT_UNBILLED)
+    @LogApiCall(value = "Agent Commission Transactions API", shortName = ApiShortNames.AGENT_COMMISSION_TRANSACTIONS)
     @Operation(summary = "Agent Commission Transactions", description = "Retrieves agent commission transactions.")
     public ResponseEntity<ApiResponse<AgentCommissionTransactionsResponse>> getAgentCommissionTransactions(
             @Valid @RequestBody AgentCommissionTransactionsRequest agentCommTransRequest,
@@ -78,6 +82,36 @@ public class AgentController {
         AgentUnbilledCommissionResponse response = agentService.agentUnbilledCommission(unbilledRequest);
         ApiResponse<AgentUnbilledCommissionResponse> body = responseBuilder.success(request,
                 "Agent Unbilled Commission Successful", response);
+        return ResponseEntity.ok(body);
+    }
+
+    @PostMapping("/customers")
+    @PreAuthorize("hasAuthority('mauritius.api.read')")
+    @LogApiCall(value = "Agent Customers API", shortName = ApiShortNames.AGENT_CUSTOMERS)
+    @Operation(summary = "Agent Customers", description = "Retrieves details of all the customers of the agent.")
+    public ResponseEntity<ApiResponse<AgentCustomersResponse>> getAgentCustomers(
+            @Valid @RequestBody AgentCustomersRequest agentCustomersRequest,
+            HttpServletRequest request) {
+
+        MDC.put("apiName", "Agent Customers API");
+        AgentCustomersResponse response = agentService.agentCustomers(agentCustomersRequest);
+        ApiResponse<AgentCustomersResponse> body = responseBuilder.success(request,
+                "Agent Customers Successful", response);
+        return ResponseEntity.ok(body);
+    }
+
+    @PostMapping("/claim/dues")
+    @PreAuthorize("hasAuthority('mauritius.api.read')")
+    @LogApiCall(value = "Agent Claim Dues API", shortName = ApiShortNames.AGENT_CUSTOMERS)
+    @Operation(summary = "Agent Claim Dues", description = "Retrieves claim dues of all the customers of the agent.")
+    public ResponseEntity<ApiResponse<AgentClaimDuesResponse>> getAgentClaimDues(
+            @Valid @RequestBody AgentClaimDuesRequest agentClaimDuesRequest,
+            HttpServletRequest request) {
+
+        MDC.put("apiName", "Agent Customers API");
+        AgentClaimDuesResponse response = agentService.agentClaimsDues(agentClaimDuesRequest);
+        ApiResponse<AgentClaimDuesResponse> body = responseBuilder.success(request,
+                "Agent Claim Dues Successful", response);
         return ResponseEntity.ok(body);
     }
 }

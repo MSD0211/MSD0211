@@ -8,8 +8,12 @@ import org.springframework.stereotype.Service;
 import com.api.elifeconnect.Utility.WebClientUtil;
 import com.api.elifeconnect.dto.agent.AgentAuthenticationRequest;
 import com.api.elifeconnect.dto.agent.AgentAuthenticationResponse;
+import com.api.elifeconnect.dto.agent.AgentClaimDuesRequest;
+import com.api.elifeconnect.dto.agent.AgentClaimDuesResponse;
 import com.api.elifeconnect.dto.agent.AgentCommissionTransactionsRequest;
 import com.api.elifeconnect.dto.agent.AgentCommissionTransactionsResponse;
+import com.api.elifeconnect.dto.agent.AgentCustomersRequest;
+import com.api.elifeconnect.dto.agent.AgentCustomersResponse;
 import com.api.elifeconnect.dto.agent.CommissionStatementRequest;
 import com.api.elifeconnect.service.agent.AgentService;
 import com.api.elifeconnect.dto.agent.AgentProfileRequest;
@@ -42,6 +46,12 @@ public class AgentServiceImpl implements AgentService {
 
     @Value("${elife.api.agent.commission.unbilled.url}")
     private String eLifeApiAgentUnbilledCommissionUrl;
+
+    @Value("${elife.api.agent.customers.policy.list.url}")
+    private String eLifeApiAgentCustomersResponseUrl;
+
+    @Value("${elife.api.agent.claim.dues.url}")
+    private String eLifeApiAgentClaimsDuesResponseUrl;
 
     public AgentServiceImpl(WebClientUtil client) {
         this.client = client;
@@ -87,5 +97,21 @@ public class AgentServiceImpl implements AgentService {
         System.out.println("REQUEST AGENCY CODE::" + req.agencyCode());
         System.out.println("URL::" + url);
         return client.post(url, req, Map.of(), AgentUnbilledCommissionResponse.class).block();
+    }
+
+    @Override
+    public AgentCustomersResponse agentCustomers(AgentCustomersRequest req) {
+        String url = eLifeApiBaseUrl + eLifeApiAgentCustomersResponseUrl;
+        System.out.println("REQUEST AGENCY CODE::" + req.agencyCode());
+        System.out.println("URL::" + url);
+        return client.post(url, req, Map.of(), AgentCustomersResponse.class).block();
+    }
+
+    @Override
+    public AgentClaimDuesResponse agentClaimsDues(AgentClaimDuesRequest req) {
+        String url = eLifeApiBaseUrl + eLifeApiAgentClaimsDuesResponseUrl;
+        System.out.println("REQUEST AGENCY CODE::" + req.agencyCode());
+        System.out.println("URL::" + url);
+        return client.post(url, req, Map.of(), AgentClaimDuesResponse.class).block();
     }
 }

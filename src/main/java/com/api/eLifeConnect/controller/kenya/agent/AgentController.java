@@ -29,7 +29,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@RestController
+@RestController("kenyaAgentController")
 @RequestMapping("/api/v1/kenya/agent")
 @org.springframework.validation.annotation.Validated
 @Tag(name = "Agent Services", description = "Endpoints for Kenya Agent authentication and commission statement download")

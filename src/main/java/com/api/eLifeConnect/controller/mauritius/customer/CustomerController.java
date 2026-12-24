@@ -13,6 +13,8 @@ import com.api.elifeconnect.aop.ApiShortNames;
 import com.api.elifeconnect.aop.LogApiCall;
 import com.api.elifeconnect.common.response.ApiResponse;
 import com.api.elifeconnect.common.response.ApiResponseBuilder;
+import com.api.elifeconnect.dto.customer.CustomerClaimsRequest;
+import com.api.elifeconnect.dto.customer.CustomerClaimsResponse;
 import com.api.elifeconnect.dto.customer.CustomerDetailsRequest;
 import com.api.elifeconnect.dto.customer.CustomerDetailsResponse;
 import com.api.elifeconnect.dto.customer.CustomerLookupRequest;
@@ -114,6 +116,30 @@ public class CustomerController {
                 CustomerPoliciesResponse response = customerService.customerPolicies(custDetailsRequest);
                 System.out.println("RESPONSE::" + response.customerId());
                 ApiResponse<CustomerPoliciesResponse> body = responseBuilder.success(request,
+                                "Customer Policies success", response);
+
+                return ResponseEntity.ok(body);
+        }
+
+        @PostMapping("/claims")
+        @PreAuthorize("hasAuthority('mauritius.api.read')")
+        @LogApiCall(value = "CustomerClaimsAPI", shortName = ApiShortNames.CUSTOMER_CLAIM_DUES)
+        @Operation(summary = "Customer Claims", description = "Fetches the customer policy details for a given Customer Id.")
+        @io.swagger.v3.oas.annotations.responses.ApiResponses(value = {
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Customer Policy Details successful"),
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Invalid request payload"),
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "401", description = "Unauthorized request"),
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "403", description = "Forbidden - insufficient permissions"),
+                        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
+        })
+        public ResponseEntity<ApiResponse<CustomerClaimsResponse>> customerClaimsDues(
+                        @Valid @RequestBody CustomerClaimsRequest custClaimDuesRequest,
+                        HttpServletRequest request) {
+
+                MDC.put("apiName", "CustomerClaimsAPI");
+                CustomerClaimsResponse response = customerService.customerClaims(custClaimDuesRequest);
+                System.out.println("RESPONSE::" + response.claimDetails().size());
+                ApiResponse<CustomerClaimsResponse> body = responseBuilder.success(request,
                                 "Customer Policies success", response);
 
                 return ResponseEntity.ok(body);

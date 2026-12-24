@@ -1,4 +1,4 @@
-package com.api.elifeconnect.crypto;
+package com.api.eLifeConnect.crypto;
 
 import com.api.elifeconnect.crypto.dto.EncryptedRequest;
 import com.api.elifeconnect.crypto.dto.EncryptedResponse;
@@ -74,13 +74,13 @@ class CryptoIntegrationTest {
         SecretKey clientAesKey = aesGcmCryptoService.generateKey();
 
         // 3. Client encrypts AES key with server's RSA public key
-        byte[] encryptedKeyBytes = rsaCryptoService.wrapAesKey(clientAesKey.getEncoded(), rsaCryptoService.getServerPublicKey());
+        byte[] encryptedKeyBytes = rsaCryptoService.wrapAesKey(clientAesKey.getEncoded(),
+                rsaCryptoService.getServerPublicKey());
 
         // 4. Client encrypts payload with AES-256-GCM
         AesGcmCryptoService.GcmResult encryptedPayload = aesGcmCryptoService.encrypt(
                 plaintextBody.getBytes(StandardCharsets.UTF_8),
-                clientAesKey.getEncoded()
-        );
+                clientAesKey.getEncoded());
 
         // 5. Build EncryptedRequest envelope
         EncryptedRequest requestEnvelope = new EncryptedRequest(
@@ -88,13 +88,12 @@ class CryptoIntegrationTest {
                 Base64.getEncoder().encodeToString(encryptedKeyBytes),
                 encryptedPayload.ivBase64(),
                 encryptedPayload.ciphertextBase64(),
-                Instant.now().toEpochMilli()
-        );
+                Instant.now().toEpochMilli());
 
         // 6. Perform HTTP POST with encrypted body
         MvcResult mvcResult = mockMvc.perform(post("/api/public/crypto/echo")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(requestEnvelope)))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(requestEnvelope)))
                 .andExpect(status().isOk())
                 .andReturn();
 
@@ -109,8 +108,7 @@ class CryptoIntegrationTest {
         byte[] decryptedResponseBytes = aesGcmCryptoService.decrypt(
                 Base64.getDecoder().decode(responseEnvelope.ciphertext()),
                 clientAesKey.getEncoded(),
-                Base64.getDecoder().decode(responseEnvelope.iv())
-        );
+                Base64.getDecoder().decode(responseEnvelope.iv()));
 
         String decryptedResponseJson = new String(decryptedResponseBytes, StandardCharsets.UTF_8);
         JsonNode responseNode = objectMapper.readTree(decryptedResponseJson);

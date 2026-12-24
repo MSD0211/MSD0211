@@ -1,6 +1,5 @@
-package com.api.elifeconnect.config;
+package com.api.eLifeConnect.config;
 
-import com.api.elifeconnect.config.OpenApiConfig;
 import org.junit.jupiter.api.Test;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,8 +16,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
 @SpringBootTest(classes = {
-    com.api.elifeconnect.ELifeConnectApplication.class,
-    OpenApiConfigTest.TestConfig.class
+        com.api.elifeconnect.ELifeConnectApplication.class,
+        OpenApiConfigTest.TestConfig.class
 })
 @ActiveProfiles("kenya-dev")
 class OpenApiConfigTest {

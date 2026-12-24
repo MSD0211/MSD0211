@@ -234,4 +234,8 @@ public final class ApiShortNames {
     public static final String CUSTOMER_DETAILS = "CUSTDTLS";
 
     public static final String CUSTOMER_POLICIES = "CUSTPOLS";
+
+    public static final String AGENT_PROFILE = "AGNTPROF";
+
+    public static final String AGENT_UNBILLED = "AGUNBILL";
 }

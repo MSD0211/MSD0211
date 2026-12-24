@@ -10,6 +10,10 @@ import com.api.elifeconnect.dto.agent.AgentAuthenticationRequest;
 import com.api.elifeconnect.dto.agent.AgentAuthenticationResponse;
 import com.api.elifeconnect.dto.agent.CommissionStatementRequest;
 import com.api.elifeconnect.service.agent.AgentService;
+import com.api.elifeconnect.dto.agent.AgentProfileRequest;
+import com.api.elifeconnect.dto.agent.AgentProfileResponse;
+import com.api.elifeconnect.dto.agent.AgentUnbilledCommissionRequest;
+import com.api.elifeconnect.dto.agent.AgentUnbilledCommissionResponse;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -21,12 +25,18 @@ public class AgentServiceImpl implements AgentService {
 
     @Value("${elife.api.baseurl}")
     private String eLifeApiBaseUrl;
-    
+
     @Value("${elife.api.agent.authentication.url}")
     private String eLifeApiAgentAuthenticationUrl;
 
     @Value("${elife.api.agent.commission.statement.url}")
     private String eLifeApiAgentCommissionStatementUrl;
+
+    @Value("${elife.api.agent.profile.url}")
+    private String eLifeApiAgentProfileUrl;
+
+    @Value("${elife.api.agent.commission.unbilled.url}")
+    private String eLifeApiAgentUnbilledUrl;
 
     public AgentServiceImpl(WebClientUtil client) {
         this.client = client;
@@ -35,19 +45,34 @@ public class AgentServiceImpl implements AgentService {
     @Override
     public AgentAuthenticationResponse agentAuthentication(AgentAuthenticationRequest req) {
         String url = eLifeApiBaseUrl + eLifeApiAgentAuthenticationUrl;
-        System.out.println("URL::"+url);
+        System.out.println("URL::" + url);
 
         // Call WebClientUtil (reactive) and block for MVC
         return client.post(url, req, Map.of(), AgentAuthenticationResponse.class)
-                     .block();   // convert Mono → object
+                .block();   // convert Mono → object
     }
 
     @Override
-    public byte[] generateCommissionStatement(CommissionStatementRequest commissionStatementRequest){
+    public byte[] generateCommissionStatement(CommissionStatementRequest commissionStatementRequest) {
         String url = eLifeApiBaseUrl + eLifeApiAgentCommissionStatementUrl;
-        log.error("URL::"+url);
+        log.error("URL::" + url);
 
         return client.downloadPdf(url, commissionStatementRequest, Map.of()).block();
     }
-}
 
+    @Override
+    public AgentProfileResponse agentProfile(AgentProfileRequest req) {
+        String url = eLifeApiBaseUrl + eLifeApiAgentProfileUrl;
+        System.out.println("REQUEST AGENCY CODE::" + req.agencyCode());
+        System.out.println("URL::" + url);
+        return client.post(url, req, Map.of(), AgentProfileResponse.class).block();
+    }
+
+    @Override
+    public AgentUnbilledCommissionResponse agentUnbilledCommission(AgentUnbilledCommissionRequest req) {
+        String url = eLifeApiBaseUrl + eLifeApiAgentUnbilledUrl;
+        System.out.println("REQUEST AGENCY CODE::" + req.agencyCode());
+        System.out.println("URL::" + url);
+        return client.post(url, req, Map.of(), AgentUnbilledCommissionResponse.class).block();
+    }
+}

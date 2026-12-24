@@ -3,10 +3,19 @@ package com.api.elifeconnect.service.agent;
 import com.api.elifeconnect.dto.agent.AgentAuthenticationRequest;
 import com.api.elifeconnect.dto.agent.AgentAuthenticationResponse;
 import com.api.elifeconnect.dto.agent.CommissionStatementRequest;
+import com.api.elifeconnect.dto.agent.AgentProfileRequest;
+import com.api.elifeconnect.dto.agent.AgentProfileResponse;
+import com.api.elifeconnect.dto.agent.AgentUnbilledCommissionRequest;
+import com.api.elifeconnect.dto.agent.AgentUnbilledCommissionResponse;
 
 public interface AgentService {
 
     AgentAuthenticationResponse agentAuthentication(AgentAuthenticationRequest req);
+
     byte[] generateCommissionStatement(CommissionStatementRequest commissionStatementRequest);
+
+    AgentProfileResponse agentProfile(AgentProfileRequest req);
+
+    AgentUnbilledCommissionResponse agentUnbilledCommission(AgentUnbilledCommissionRequest req);
 
 }

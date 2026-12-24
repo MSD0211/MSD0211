@@ -123,17 +123,16 @@ elife:
           url: /api/v1/agent/commission/transactions
         unbilled:
           url: /api/v1/agent/commission/unbilled
+      profile:
+        url: /api/v1/agent/profile
       duelist:
         url: /api/v1/agent/duelist
       lapselist:
         url: /api/v1/agent/lapselist
-      profile:
-        url: /api/v1/agent/profile
       customers:
         policy:
           list:
             url: /api/v1/agent/customers/policy/list
-
       claim:
         dues:
           url: /api/v1/agent/claim/dues

@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.api.elifeconnect.Utility.WebClientUtil;
 import com.api.elifeconnect.dto.agent.AgentAuthenticationRequest;
 import com.api.elifeconnect.dto.agent.AgentAuthenticationResponse;
+import com.api.elifeconnect.dto.agent.AgentCommissionTransactionsRequest;
+import com.api.elifeconnect.dto.agent.AgentCommissionTransactionsResponse;
 import com.api.elifeconnect.dto.agent.CommissionStatementRequest;
 import com.api.elifeconnect.service.agent.AgentService;
 import com.api.elifeconnect.dto.agent.AgentProfileRequest;
@@ -35,8 +37,11 @@ public class AgentServiceImpl implements AgentService {
     @Value("${elife.api.agent.profile.url}")
     private String eLifeApiAgentProfileUrl;
 
+    @Value("${elife.api.agent.commission.transactions.url}")
+    private String eLifeApiAgentCommissionTransactionsUrl;
+
     @Value("${elife.api.agent.commission.unbilled.url}")
-    private String eLifeApiAgentUnbilledUrl;
+    private String eLifeApiAgentUnbilledCommissionUrl;
 
     public AgentServiceImpl(WebClientUtil client) {
         this.client = client;
@@ -49,7 +54,7 @@ public class AgentServiceImpl implements AgentService {
 
         // Call WebClientUtil (reactive) and block for MVC
         return client.post(url, req, Map.of(), AgentAuthenticationResponse.class)
-                .block();   // convert Mono → object
+                .block(); // convert Mono → object
     }
 
     @Override
@@ -69,8 +74,16 @@ public class AgentServiceImpl implements AgentService {
     }
 
     @Override
+    public AgentCommissionTransactionsResponse agentCommissionTransactions(AgentCommissionTransactionsRequest req) {
+        String url = eLifeApiBaseUrl + eLifeApiAgentCommissionTransactionsUrl;
+        System.out.println("REQUEST AGENCY CODE::" + req.agencyCode());
+        System.out.println("URL::" + url);
+        return client.post(url, req, Map.of(), AgentCommissionTransactionsResponse.class).block();
+    }
+
+    @Override
     public AgentUnbilledCommissionResponse agentUnbilledCommission(AgentUnbilledCommissionRequest req) {
-        String url = eLifeApiBaseUrl + eLifeApiAgentUnbilledUrl;
+        String url = eLifeApiBaseUrl + eLifeApiAgentUnbilledCommissionUrl;
         System.out.println("REQUEST AGENCY CODE::" + req.agencyCode());
         System.out.println("URL::" + url);
         return client.post(url, req, Map.of(), AgentUnbilledCommissionResponse.class).block();

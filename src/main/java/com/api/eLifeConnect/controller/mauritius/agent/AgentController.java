@@ -66,7 +66,7 @@ public class AgentController {
         MDC.put("apiName", "Agent Commission Transactions API");
         AgentCommissionTransactionsResponse response = agentService.agentCommissionTransactions(agentCommTransRequest);
         ApiResponse<AgentCommissionTransactionsResponse> body = responseBuilder.success(request,
-                "Agent Unbilled Commission Successful", response);
+                "Agent Commission Transactions Successful", response);
         return ResponseEntity.ok(body);
     }
 
@@ -102,13 +102,13 @@ public class AgentController {
 
     @PostMapping("/claim/dues")
     @PreAuthorize("hasAuthority('mauritius.api.read')")
-    @LogApiCall(value = "Agent Claim Dues API", shortName = ApiShortNames.AGENT_CUSTOMERS)
+    @LogApiCall(value = "Agent Claim Dues API", shortName = ApiShortNames.AGENT_CLAIM_DUES)
     @Operation(summary = "Agent Claim Dues", description = "Retrieves claim dues of all the customers of the agent.")
     public ResponseEntity<ApiResponse<AgentClaimDuesResponse>> getAgentClaimDues(
             @Valid @RequestBody AgentClaimDuesRequest agentClaimDuesRequest,
             HttpServletRequest request) {
 
-        MDC.put("apiName", "Agent Customers API");
+        MDC.put("apiName", "Agent Claim Dues API");
         AgentClaimDuesResponse response = agentService.agentClaimsDues(agentClaimDuesRequest);
         ApiResponse<AgentClaimDuesResponse> body = responseBuilder.success(request,
                 "Agent Claim Dues Successful", response);

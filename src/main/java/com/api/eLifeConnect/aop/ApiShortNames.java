@@ -248,4 +248,6 @@ public final class ApiShortNames {
     public static final String AGENT_COMMISSION_TRANSACTIONS = "AGCOMMTRNS";
 
     public static final String AGENT_CUSTOMERS = "AGNTCUSTS";
+
+    public static final String AGENT_CLAIM_DUES = "AGCLMDUE";
 }
